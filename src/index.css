@@ -1,0 +1,366 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Teal & copper on warm parchment — distinct from “default blue fintech” */
+@theme {
+  --font-sans: 'Outfit', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Outfit', system-ui, sans-serif;
+
+  --color-vault-50: #f4f2eb;
+  --color-vault-100: #e8e4d9;
+  --color-vault-200: #d1cbc0;
+  --color-vault-300: #a8a096;
+  --color-vault-400: #5eead4;
+  --color-vault-500: #0d9488;
+  --color-vault-600: #0f766e;
+  --color-vault-700: #115e59;
+  --color-vault-800: #134e4a;
+  --color-vault-900: #134e47;
+  --color-vault-950: #042f2e;
+
+  --color-gold-300: #fde68a;
+  --color-gold-400: #fb923c;
+  --color-gold-500: #ea580c;
+  --color-gold-600: #c2410c;
+
+  --shadow-glow: 0 0 80px -20px rgba(13, 148, 136, 0.55);
+  --shadow-card: 0 8px 32px -8px rgba(4, 47, 46, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    @apply min-h-svh antialiased font-sans text-vault-950;
+    margin: 0;
+  }
+
+  .dark body {
+    @apply text-vault-100;
+    background-color: #031c1b;
+  }
+
+  /*
+   * Native date pickers & selects: without an explicit color-scheme + background,
+   * Chromium on Windows can flash a full-viewport black layer for 1–3s over fixed overlays.
+   */
+  input[type='date'],
+  input[type='number'],
+  select,
+  textarea {
+    color-scheme: light;
+    background-color: #ffffff;
+    color: #042f2e;
+    pointer-events: auto;
+    position: relative;
+    min-height: 44px;
+    z-index: 1;
+    user-select: text;
+  }
+
+  .dark input[type='date'],
+  .dark input[type='number'],
+  .dark select,
+  .dark textarea {
+    color-scheme: dark;
+     min-height: 44px;
+    background-color: #042f2e;
+    color: #f1f5f9;
+  }
+
+  /* Dark mode option styling */
+  .dark select option {
+    background-color: #042f2e;
+    color: #f1f5f9;
+  }
+
+  select option {
+     min-height: 44px;
+    background-color: #ffffff;
+    color: #042f2e;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes mesh-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(2%, -3%) scale(1.03);
+  }
+  66% {
+    transform: translate(-3%, 2%) scale(0.98);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(13, 148, 136, 0);
+  }
+}
+
+@keyframes dropdown-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Smooth select focus and hover */
+select {
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+   min-height: 44px;
+  touch-action: manipulation;
+  -webkit-appearance: auto;
+  -moz-appearance: auto;
+  appearance: auto;
+}
+
+select:hover:not(:disabled) {
+  border-color: #a8a096;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.1);
+}
+
+select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2), 0 0 0 1px #0d9488;
+}
+
+select:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.dark select:hover:not(:disabled) {
+  border-color: #115e59;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+}
+
+.dark select:focus {
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.3), 0 0 0 1px #0d9488;
+}
+
+/* Ensure buttons have proper touch targets */
+button,
+input[type='button'],
+input[type='submit'],
+input[type='reset'] {
+  min-height: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Ensure all interactive elements respond to touch */
+a,
+button,
+select,
+textarea,
+input[type],
+[role='button'],
+[role='link'],
+[role='menuitem'] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-select: text !important;
+  touch-action: manipulation;
+}
+
+/* Fix any overflow-hidden that might block interaction */
+@supports (overflow: clip) {
+  body {
+    overflow-x: clip;
+  }
+}
+
+/* Ensure proper stacking context for modals and dropdowns */
+[role='dialog'],
+[role='alertdialog'],
+.modal,
+.dropdown {
+  position: relative;
+  z-index: auto;
+}
+
+/* Disable hover on touch devices */
+@media (hover: none) and (pointer: coarse) {
+  button:hover,
+  a:hover,
+  select:hover {
+    background-color: inherit;
+    border-color: inherit;
+  }
+}
+
+/* Improve readability on small screens */
+@media (max-width: 640px) {
+  select,
+  input,
+  button,
+  textarea {
+    font-size: 16px;
+  }
+  
+  button:not(.currency-btn),
+  select:not(.currency-select) {
+    min-height: 48px;
+    padding: 12px 16px;
+  }
+}
+
+@keyframes border-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-float {
+  animation: float 5.5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float 6.2s ease-in-out infinite;
+  animation-delay: 0.35s;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 42%,
+    transparent 88%
+  );
+  background-size: 220% 100%;
+  animation: shimmer 5s linear infinite;
+}
+
+.vault-grid {
+  background-image: linear-gradient(
+      rgba(15, 118, 110, 0.05) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(15, 118, 110, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.dark .vault-grid {
+  background-image: linear-gradient(
+      rgba(94, 234, 212, 0.06) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(94, 234, 212, 0.06) 1px, transparent 1px);
+}
+
+/* Atmospheric gradient layer (used on main shell) */
+.app-mesh {
+  position: relative;
+}
+
+.app-mesh::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+      ellipse 85% 55% at 10% -10%,
+      rgba(45, 212, 191, 0.28),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 70% 50% at 100% 0%,
+      rgba(249, 115, 22, 0.16),
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse 50% 40% at 80% 95%,
+      rgba(139, 92, 246, 0.12),
+      transparent 45%
+    );
+  animation: mesh-drift 26s ease-in-out infinite;
+}
+
+.dark .app-mesh::before {
+  background: radial-gradient(
+      ellipse 80% 50% at 15% 0%,
+      rgba(13, 148, 136, 0.35),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 65% 45% at 100% 15%,
+      rgba(234, 88, 12, 0.15),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 70% 100%,
+      rgba(167, 139, 250, 0.14),
+      transparent 50%
+    );
+}
+
+.app-mesh > * {
+  position: relative;
+  z-index: 1;
+}
+
+.text-gradient-brand {
+  background: linear-gradient(120deg, #0f766e 0%, #0d9488 35%, #ea580c 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .text-gradient-brand {
+  background: linear-gradient(120deg, #5eead4 0%, #2dd4bf 40%, #fb923c 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@media (max-width: 640px) {
+  .currency-btn {
+    min-height: 15px;
+    padding: 2px 4px;
+  }
+
+  .currency-select {
+    min-height: 10px;
+    font-size: 10px;
+  }
+}
